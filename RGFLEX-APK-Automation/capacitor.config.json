@@ -1,0 +1,6 @@
+{
+  "appId": "com.rgflex.app",
+  "appName": "RG FLEX",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

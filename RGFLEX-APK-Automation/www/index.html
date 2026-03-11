@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang=en><head>
+<meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>RG FLEX</title>
+<link rel=manifest href=manifest.json><meta name=theme-color content=#4f46e5>
+<link rel=icon href=assets/icon-192.png>
+<style>
+:root{--indigo:#4f46e5;--bg:#f8fafc;--card:#fff;--text:#0f172a;--muted:#64748b;--danger:#dc2626;--warn:#f59e0b;--ok:#16a34a}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,'Noto Sans',sans-serif;background:var(--bg);color:var(--text)}
+.container{max-width:1100px;margin:0 auto;padding:12px}
+header{position:sticky;top:0;z-index:10;background:#ffffffd9;backdrop-filter:saturate(180%) blur(8px);border-bottom:1px solid #e5e7eb}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #e5e7eb;background:#fff;color:var(--text);padding:10px 12px;border-radius:10px;cursor:pointer}
+.btn.primary{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.danger{border-color:#fecaca;background:#fee2e2;color:#991b1b}
+input,select,textarea{width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:10px}
+.grid{display:grid;gap:10px}
+@media(min-width:640px){.grid-12{grid-template-columns:repeat(12,1fr)}}
+.col-6{grid-column:span 6}.col-3{grid-column:span 3}
+.card{background:var(--card);border:1px solid #e5e7eb;border-radius:16px;box-shadow:0 1px 2px #0001;padding:12px}.muted{color:var(--muted);font-size:12px}
+.badge{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;font-size:12px}
+.badge.ok{background:#dcfce7;color:#166534}.badge.warn{background:#ffedd5;color:#9a3412}.badge.danger{background:#fee2e2;color:#991b1b}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+dialog{border:none;border-radius:16px;max-width:620px;width:95%}dialog::backdrop{background:#0006}
+.toolbar{display:flex;gap:8px;align-items:center}
+</style>
+</head><body>
+<header><div class=container>
+  <div class=row style="align-items:center;justify-content:space-between;padding:10px 0">
+    <div class=row style="align-items:center">
+      <img src=assets/icon-192.png width=36 height=36 style="border-radius:10px" alt=icon>
+      <div style="margin-left:8px"><div style=font-weight:700>RG FLEX</div><div class=muted>Installable • Offline • 3‑day reminders</div></div>
+    </div>
+    <div class=toolbar>
+      <button class=btn id=btn-install style="display:none">⬇️ Install App</button>
+      <button class=btn id=btn-settings>⚙️ Settings</button>
+      <button class=btn id=btn-notify>🔔 Enable Alerts</button>
+    </div>
+  </div>
+  <div class="grid grid-12" style=padding-bottom:10px>
+    <div class=col-6><input id=q placeholder="Search by name, phone, or plan"></div>
+    <div class=col-3><select id=statusFilter><option>All</option><option>Unpaid</option><option>Paid</option><option>DueSoon</option><option>Overdue</option></select></div>
+    <div class=col-3 style="display:flex;gap:8px"><button class=btn id=btn-import>⬆️ Import</button><button class=btn id=btn-export>⬇️ Export</button></div>
+  </div>
+</div></header>
+<main class=container>
+  <div class=toolbar style="margin:10px 0"><button class="btn primary" id=btn-add>➕ Add Member</button><button class=btn id=btn-reminder-settings>⏰ Reminder Settings</button></div>
+  <div id=empty class=card style="display:none;text-align:center"><h3>No records yet</h3><p class=muted>Add your first member to start tracking gym fees and get due date reminders.</p><button class="btn primary" id=btn-add-2>➕ Add Member</button></div>
+  <div id=list class=list></div>
+</main>
+<dialog id=dlg-member><form method=dialog id=form-member>
+  <h3 id=dlg-title>Add Member</h3>
+  <div class=grid style="grid-template-columns:repeat(2,1fr)">
+    <div><label>Name</label><input id=m-name required placeholder="Client name"></div>
+    <div><label>Phone</label><input id=m-phone inputmode=tel placeholder="10-digit mobile"></div>
+    <div style="grid-column:1/-1"><label>Plan</label><select id=m-plan></select></div>
+    <div id=box-custom-days style=display:none><label>Custom Duration (days)</label><input id=m-custom-days type=number min=1 placeholder="e.g., 45"></div>
+    <div><label>Plan Fee (₹)</label><input id=m-fee type=number min=0></div>
+    <div><label><input type=checkbox id=m-include-reg checked> Include Registration Fee (₹<span id=regFeeLabel></span>)</label></div>
+    <div><label>Start Date</label><input id=m-start type=date></div>
+    <div><label>Due Date</label><input id=m-due type=date></div>
+    <div style="grid-column:1/-1"><label>Total Amount (₹)</label><input id=m-total disabled></div>
+    <div style="grid-column:1/-1"><label>Notes</label><textarea id=m-notes rows=2 placeholder="Any details"></textarea></div>
+    <div style="grid-column:1/-1"><label>Attach Photo (fee/receipt)</label><input id=m-photo type=file accept=image/*><img id=m-preview style="display:none;margin-top:6px;max-height:200px;border-radius:12px;border:1px solid #e5e7eb"></div>
+  </div>
+  <div class=row style="justify-content:flex-end;margin-top:12px"><button class=btn value=cancel>Cancel</button><button class="btn primary" id=btn-save value=default>Save</button></div>
+</form></dialog>
+<dialog id=dlg-settings>
+  <h3>Settings</h3>
+  <div class=grid>
+    <div><label>Reminder days before due</label><input id=s-reminder type=number min=0></div>
+    <div><label>Registration fee (₹)</label><input id=s-regfee type=number min=0></div>
+  </div>
+  <div class=row style="justify-content:flex-end;margin-top:12px"><button class=btn id=btn-close-settings>Close</button><button class="btn primary" id=btn-save-settings>Save</button></div>
+</dialog>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js'));}
+let deferredPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;const b=document.getElementById('btn-install');b.style.display='inline-flex';b.onclick=()=>{if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;}}});
+</script>
+<script>
+(function(){
+  const STORAGE_KEY='gym-fees-data-v1';const SETTINGS_KEY='gym-fees-settings-v2';const REGFEE=500;
+  const PLANS=[{key:'Basic',label:'Basic – 1 month (₹899)',days:30,price:899},{key:'Standard',label:'Standard – 3 months (₹2499)',days:90,price:2499},{key:'Premium',label:'Premium – 6 months (₹4699)',days:180,price:4699},{key:'Ultimate',label:'Ultimate – 12 months (₹8499)',days:365,price:8499},{key:'CouplesBuddy',label:'Couples/Buddy – 3 months (₹4799)',days:90,price:4799},{key:'Custom',label:'Custom (manual)',days:0,price:0}];
+  const $=id=>document.getElementById(id);const list=$('list');const empty=$('empty');const dlg=$('dlg-member');const sdlg=$('dlg-settings');
+  const state={members:load(STORAGE_KEY,[]),settings:Object.assign({reminderDays:3,registrationFee:REGFEE,locale:'en-IN'},load(SETTINGS_KEY,{})),editingId:null};
+  $('regFeeLabel').textContent=state.settings.registrationFee;const planSel=$('m-plan');PLANS.forEach(p=>{const o=document.createElement('option');o.value=p.key;o.textContent=p.label;planSel.appendChild(o)});
+  function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state.members));render()}function saveSettings(){localStorage.setItem(SETTINGS_KEY,JSON.stringify(state.settings));$('regFeeLabel').textContent=state.settings.registrationFee}
+  function load(k,d){try{const r=localStorage.getItem(k);return r?JSON.parse(r):d}catch(e){return d}}
+  function uid(){return Math.random().toString(36).slice(2)+Date.now().toString(36)}function toISO(d){const x=new Date(d);x.setHours(0,0,0,0);return x.toISOString()}function addDays(iso,days){const d=new Date(iso);d.setDate(d.getDate()+Number(days||0));return d.toISOString()}function daysBetween(a,b){const A=new Date(a),B=new Date(b);const ms=B.setHours(0,0,0,0)-A.setHours(0,0,0,0);return Math.round(ms/86400000)}function fmt(iso){if(!iso)return'';const d=new Date(iso);return d.toLocaleDateString(state.settings.locale,{year:'numeric',month:'short',day:'2-digit'})}function toHTML(iso){if(!iso)return'';const d=new Date(iso);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+  function render(){const q=$('q').value.trim().toLowerCase();const filt=$('statusFilter').value;const today=toISO(new Date());const arr=state.members.filter(m=>q?`${m.name} ${m.phone} ${m.planKey||''}`.toLowerCase().includes(q):true).filter(m=>{if(filt==='All')return true;const dl=daysBetween(today,m.dueDateISO);const overdue=dl<0&&m.status!=='Paid';const soon=dl>=0&&dl<=state.settings.reminderDays&&m.status!=='Paid';if(filt==='Paid')return m.status==='Paid';if(filt==='Unpaid')return m.status!=='Paid';if(filt==='Overdue')return overdue;if(filt==='DueSoon')return soon;return true}).sort((a,b)=>new Date(a.dueDateISO)-new Date(b.dueDateISO));list.innerHTML='';empty.style.display=arr.length?'none':'block';arr.forEach(m=>{const dl=daysBetween(today,m.dueDateISO);const overdue=dl<0&&m.status!=='Paid';const soon=dl>=0&&dl<=state.settings.reminderDays&&m.status!=='Paid';const card=document.createElement('div');card.className='card';card.innerHTML=`
+  <div class=row style="justify-content:space-between;align-items:flex-start"><div><h3>${m.name||'Unnamed'}</h3><div class=muted>${label(m.planKey)} • Due ${fmt(m.dueDateISO)} ${m.totalAmount?`• ₹${m.totalAmount}`:(m.feeAmount?`• ₹${m.feeAmount}`:'')}</div></div><div><span class="badge ${m.status==='Paid'?'ok':'warn'}">${m.status}</span>${overdue?'<span class="badge danger" style="margin-left:6px">Overdue</span>':(soon?'<span class="badge warn" style="margin-left:6px">Due soon</span>':'')}</div></div>
+  <div class=grid style="grid-template-columns:repeat(2,1fr)"><div class=muted>Start: ${fmt(m.startDateISO)}</div><div class=muted>Due: ${fmt(m.dueDateISO)}</div><div class=muted>Days left: <b style="color:${dl<0?'#dc2626':(dl<=state.settings.reminderDays?'#c2410c':'#166534')}">${dl}</b></div><div class=muted>Phone: ${m.phone?`<a href="tel:${m.phone}">Call</a>`:'—'}</div></div>
+  <div class=row style="margin-top:8px;flex-wrap:wrap"><button class=btn data-act=edit>✏️ Edit</button><button class=btn data-act=toggle>✔️ ${m.status==='Paid'?'Mark Unpaid':'Mark Paid'}</button><button class=btn data-act=extend>📅 Extend (same plan)</button><button class="btn ghost" data-act=ics>📆 Calendar</button><button class="btn danger" data-act=delete>🗑️ Delete</button></div>`;card.querySelector('[data-act=edit]').onclick=()=>openEdit(m.id);card.querySelector('[data-act=toggle]').onclick=()=>{m.status=m.status==='Paid'?'Unpaid':'Paid';save()};card.querySelector('[data-act=extend]').onclick=()=>{const p=getPlan(m.planKey);const inc=p?p.days:(m.customDays||30);m.dueDateISO=addDays(m.dueDateISO,inc);save()};card.querySelector('[data-act=delete]').onclick=()=>{if(confirm('Delete this record?')){state.members=state.members.filter(x=>x.id!==m.id);save()}};card.querySelector('[data-act=ics]').onclick=()=>ics(m);list.appendChild(card)})}
+  function getPlan(k){return PLANS.find(p=>p.key===k)}function label(k){const p=getPlan(k);return p?p.label:k}
+  function openAdd(){state.editingId=null;fill(newBlank());dlg.showModal()}function openEdit(id){state.editingId=id;const item=state.members.find(x=>x.id===id);fill(item);dlg.showModal()}
+  function newBlank(){const p=PLANS[0];const start=toISO(new Date());return{id:uid(),name:'',phone:'',planKey:p.key,feeAmount:p.price,includeRegistration:true,totalAmount:p.price+state.settings.registrationFee,startDateISO:start,dueDateISO:addDays(start,p.days),status:'Unpaid',notes:'',photoDataURL:'',customDays:0,lastNotifiedOn:''}}
+  function fill(m){$('dlg-title').textContent=state.editingId?'Edit Member':'Add Member';$('m-name').value=m.name||'';$('m-phone').value=m.phone||'';$('m-plan').value=m.planKey||'Basic';$('m-custom-days').value=m.customDays||'';$('m-fee').value=m.feeAmount||'';$('m-include-reg').checked=!!m.includeRegistration;$('m-start').value=toHTML(m.startDateISO);$('m-due').value=toHTML(m.dueDateISO);$('m-total').value=m.totalAmount||'';$('m-notes').value=m.notes||'';$('m-preview').style.display=m.photoDataURL?'block':'none';$('m-preview').src=m.photoDataURL||'';toggleCustom()}
+  function read(){const planKey=$('m-plan').value;const plan=getPlan(planKey);const startISO=toISO($('m-start').value||new Date());let dueISO=toISO($('m-due').value||new Date());let fee=Number($('m-fee').value||0);let customDays=Number($('m-custom-days').value||0);if(planKey!=='Custom'){customDays=plan.days;fee=fee||plan.price;dueISO=addDays(startISO,plan.days)}const includeReg=$('m-include-reg').checked;const total=fee+(includeReg?state.settings.registrationFee:0);return{id:state.editingId||uid(),name:$('m-name').value.trim(),phone:$('m-phone').value.trim(),planKey,customDays,feeAmount:fee,includeRegistration:includeReg,totalAmount:total,startDateISO:startISO,dueDateISO:dueISO,status:state.members.find(x=>x.id===state.editingId)?.status||'Unpaid',notes:$('m-notes').value,photoDataURL:$('m-preview').src||'',lastNotifiedOn:state.members.find(x=>x.id===state.editingId)?.lastNotifiedOn||''}}
+  function toggleCustom(){const k=$('m-plan').value;$('box-custom-days').style.display=(k==='Custom')?'block':'none'}
+  $('m-photo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$('m-preview').src=rd.result;$('m-preview').style.display='block'};rd.readAsDataURL(f)});$('m-plan').addEventListener('change',()=>{toggleCustom();const plan=getPlan($('m-plan').value);const startISO=toISO($('m-start').value||new Date());if(plan&&plan.key!=='Custom'){$('m-fee').value=plan.price;$('m-due').value=toHTML(addDays(startISO,plan.days))}const fee=Number($('m-fee').value||0);$('m-total').value=fee+($('m-include-reg').checked?state.settings.registrationFee:0)});$('m-start').addEventListener('change',()=>{const plan=getPlan($('m-plan').value);if(plan&&plan.key!=='Custom')$('m-due').value=toHTML(addDays(toISO($('m-start').value),plan.days))});$('m-fee').addEventListener('input',()=>{$('m-total').value=Number($('m-fee').value||0)+($('m-include-reg').checked?state.settings.registrationFee:0)});$('m-include-reg').addEventListener('change',()=>{$('m-total').value=Number($('m-fee').value||0)+($('m-include-reg').checked?state.settings.registrationFee:0)})
+  document.getElementById('form-member').addEventListener('submit',e=>{e.preventDefault();const m=read();if(!m.name){alert('Please enter member name.');return}if(!m.startDateISO||!m.dueDateISO){alert('Please check dates.');return}const idx=state.members.findIndex(x=>x.id===m.id);if(idx>=0)state.members[idx]=m;else state.members.push(m);save();dlg.close()});
+  $('btn-settings').onclick=()=>openSettings();$('btn-reminder-settings').onclick=()=>openSettings();function openSettings(){$('s-reminder').value=state.settings.reminderDays;$('s-regfee').value=state.settings.registrationFee;sdlg.showModal()}$('btn-close-settings').onclick=()=>sdlg.close();$('btn-save-settings').onclick=()=>{state.settings.reminderDays=Number($('s-reminder').value||0);state.settings.registrationFee=Number($('s-regfee').value||0);saveSettings();sdlg.close();render()}
+  $('btn-add').onclick=openAdd;$('btn-add-2').onclick=openAdd;$('btn-export').onclick=()=>{const data=JSON.stringify({exportedAt:new Date().toISOString(),members:state.members},null,2);const blob=new Blob([data],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gym-fees-backup.json';a.click();URL.revokeObjectURL(a.href)};$('btn-import').onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='application/json';inp.onchange=()=>{const f=inp.files[0];const rd=new FileReader();rd.onload=()=>{try{const j=JSON.parse(rd.result);const ar=Array.isArray(j)?j:j.members;if(Array.isArray(ar)){state.members=ar;save()}else alert('Invalid import file')}catch(e){alert('Failed to import: '+e.message)}};rd.readAsText(f)};inp.click()}
+  document.getElementById('btn-notify').onclick=async()=>{if(!('Notification'in window)){alert('Notifications not supported on this device/browser.');return}const perm=await Notification.requestPermission();alert(perm==='granted'?'Notifications enabled. We\'ll remind you before due dates.':'Permission not granted.')};setInterval(()=>{notifyCheck()},60*60*1000);notifyCheck();
+  function notifyCheck(){if(!('Notification'in window)||Notification.permission!=='granted')return;const today=toISO(new Date());state.members.forEach(m=>{if(m.status==='Paid')return;const dl=daysBetween(today,m.dueDateISO);const soon=dl===Number(state.settings.reminderDays);const due=dl===0;const over=dl<0;if(m.lastNotifiedOn===today)return;if(soon||due||over){new Notification(over?`Overdue: ${m.name}`:(due?`Due today: ${m.name}`:`Due in ${state.settings.reminderDays} days: ${m.name}`),{body:`Plan: ${label(m.planKey)}. Due: ${fmt(m.dueDateISO)}.`});m.lastNotifiedOn=today;save()}})}
+  function ics(m){function toICSDate(d){const p=n=>String(n).padStart(2,'0');return d.getUTCFullYear()+p(d.getUTCMonth()+1)+p(d.getUTCDate())+'T'+p(d.getUTCHours())+p(d.getUTCMinutes())+p(d.getUTCSeconds())+'Z'}const start=new Date(m.dueDateISO);start.setHours(9,0,0,0);const end=new Date(start);end.setHours(start.getHours()+1);const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Gym Fees Manager//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',`UID:${m.id}@gymfees`,`DTSTAMP:${toICSDate(new Date())}`,`DTSTART:${toICSDate(start)}`,`DTEND:${toICSDate(end)}`,`SUMMARY:Gym fee due - ${m.name}`,`DESCRIPTION:Plan: ${label(m.planKey)}. Amount: ₹${m.totalAmount||m.feeAmount||''}.`,'END:VEVENT','END:VCALENDAR'].join('\r\n');const blob=new Blob([ics],{type:'text/calendar'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${m.name}-due.ics`;a.click();URL.revokeObjectURL(a.href)}
+  render();
+})();
+</script>
+</body></html>
